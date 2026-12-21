@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>JUMP UP スタッフ｜瀬戸フリークラスの受付</title>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
 :root{color-scheme:light;--ink:#1d2a3a;--sub:#5d6b7c;--line:#dde4ec;--bg:#f6f8fb;--blue:#1f6fd1;--sky:#e7f1ff;--ok:#1d9a5b;--okbg:#e3f6ec;--no:#c4473a;--purple:#6d3bbd}
@@ -52,6 +53,8 @@ const API='https://script.google.com/macros/s/AKfycbwSY__Aiq4ZE84cm1tsGRZlmsgfSK
 const PAY_URL='https://buy.stripe.com/9B6eVdgkZ8aB2c2f81gIo0r';
 const QR='qr.png';
 const TEACHERS=['ケンジ先生','たいき先生'];
+const LIFF_ID='2011170601-6VQC37vD';
+let idToken=null,lineTeacher='';
 const FEE=500;
 const $=id=>document.getElementById(id),yen=n=>n.toLocaleString('ja-JP')+'円';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -63,6 +66,10 @@ let teacher=store.get('jumpupTeacher')||TEACHERS[0];
 let roster=null,done=null,msg='';
 
 async function api(body){
+  if(idToken){
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({idToken},body))});
+    const j=await r.json();if(!j.ok)throw new Error(j.error);return j;
+  }
   let tk=store.get('jumpupToken');
   if(!tk){tk=prompt('スタッフの合言葉を入れてください');if(!tk)throw new Error('合言葉が入っていません');store.set('jumpupToken',tk.trim())}
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({token:store.get('jumpupToken')},body))});
@@ -82,7 +89,7 @@ async function load(){
 
 function draw(){
   const m=$('main');
-  const head=`<div class="bar"><label>日付</label><input type="date" id="dt" value="${date}"><label>先生</label><select id="tc">${TEACHERS.map(t=>`<option${t===teacher?' selected':''}>${t}</option>`).join('')}</select></div>`;
+  const head=`<div class="bar"><label>日付</label><input type="date" id="dt" value="${date}">${lineTeacher?`<label>先生</label><b>${esc(lineTeacher)}</b>`:`<label>先生</label><select id="tc">${TEACHERS.map(t=>`<option${t===teacher?' selected':''}>${t}</option>`).join('')}</select>`}</div>`;
   if(done){
     m.innerHTML=head+`<div class="msg ok">受付をしめました。名簿の${esc(done.date)}の列に「○」をつけました。</div>
     <div class="sum"><div><b>${done.count}</b><span>参加</span></div><div><b>${yen(done.cash)}</b><span>現金</span></div><div><b>${yen(done.qr)}</b><span>QR</span></div></div>
@@ -125,9 +132,25 @@ function draw(){
 }
 function bindHead(){
   $('dt').onchange=e=>{if(e.target.value){date=e.target.value;load()}};
-  $('tc').onchange=e=>{teacher=e.target.value;store.set('jumpupTeacher',teacher)};
+  if($('tc'))$('tc').onchange=e=>{teacher=e.target.value;store.set('jumpupTeacher',teacher)};
 }
-load();
+async function start(){
+  // LINE（educare スタッフ）から開いたときは、合言葉なしで先生を見分ける
+  if(window.liff){
+    try{
+      await liff.init({liffId:LIFF_ID});
+      if(liff.isInClient()){
+        idToken=liff.getIDToken();
+        const j=await api({action:'whoami'});
+        lineTeacher=j.teacher;teacher=j.teacher;
+      }
+    }catch(e){
+      $('main').innerHTML='<div class="msg err">'+esc(e.message)+'</div>';return;
+    }
+  }
+  load();
+}
+start();
 }
 </script>
 </body>
