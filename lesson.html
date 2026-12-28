@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>JUMP UP スタッフ</title>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d2a3a;--sub:#5d6b7c;--line:#dde4ec;--bg:#f6f8fb;--blue:#1f6fd1;--sky:#e7f1ff;--ok:#1d9a5b;--okbg:#e3f6ec;--no:#c4473a;--purple:#6d3bbd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Sans","Noto Sans JP",sans-serif}
+.app{max-width:460px;margin:auto;min-height:100vh;background:#fff;padding-bottom:40px}
+header{background:var(--blue);color:#fff;padding:16px 18px 14px}
+header small{opacity:.85;font-size:13px}header h1{margin:2px 0 0;font-size:21px;font-weight:900}
+main{padding:14px}
+h2{font-size:17px;margin:14px 0 8px;font-weight:900}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.bar label{font-size:13px;color:var(--sub)}
+select,input{font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+input[type=text]{width:100%}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.n{font-weight:700}
+.chip{font-size:12px;border-radius:99px;padding:1px 8px;margin-left:4px;background:#f1e6ff;color:var(--purple)}
+.chip.kid{background:#fff3c8;color:#8a6200}.chip.new{background:var(--sky);color:var(--blue)}
+.seg{display:flex;gap:4px;flex-shrink:0}
+.seg button{font:inherit;font-size:14px;font-weight:700;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 11px;cursor:pointer;color:var(--sub)}
+.seg button.on{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.sum div{background:var(--bg);border-radius:12px;padding:9px;text-align:center}.sum b{display:block;font-size:22px;font-weight:900}.sum span{font-size:12px;color:var(--sub)}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:8px 0}
+.go{font:inherit;font-weight:900;border:0;border-radius:12px;background:var(--blue);color:#fff;padding:10px 16px;cursor:pointer}
+.go:disabled{opacity:.5}
+.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue);width:100%}
+.big{width:100%;margin-top:14px;padding:14px}
+.note{font-size:13px;color:var(--sub);margin:6px 0 0}
+.msg{border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
+.msg.ok{background:var(--okbg);color:var(--ok);font-weight:700}
+.msg.err{background:#fde9e6;color:var(--no)}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;font:inherit;font-weight:700;font-size:14px;border:0;background:#fff;color:var(--sub);padding:11px 4px;border-bottom:3px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.card .t{font-size:13px;color:var(--sub)}
+.card.late{border-color:#f0b4ab;background:#fff8f6}
+.seg button.off{background:#fde9e6;border-color:var(--no);color:var(--no)}
+[hidden]{display:none!important}
+.big1{font-size:19px;font-weight:900;line-height:1.4}
+.seg.wide{margin-top:10px}.seg.wide button{flex:1;font-size:16px;min-height:48px}
+.arr{margin:10px 0 0}.arr b{font-size:22px}
+.lnk{font:inherit;font-size:14px;border:0;background:none;color:var(--blue);text-decoration:underline;padding:8px 4px;cursor:pointer}
+.fld{display:flex;align-items:center;gap:10px;margin:10px 0 0}.fld label{font-size:14px;color:var(--sub)}.fld input{flex:1;font-size:18px}
+.msg.demo{background:#fff3c8;color:#6d4e00;font-weight:700}.foot{margin-top:18px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
+#qrBox{text-align:center;margin:10px 0}
+#qrBox img{width:220px;height:220px;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<div class="app">
+<header><small>JUMP UP スタッフ</small><h1 id="ttl">レッスンの記録</h1></header>
+<nav class="tabs"><button data-v="lesson">レッスンの記録</button><button data-v="free">瀬戸フリークラスの受付</button></nav>
+<main id="main"><p>読みこんでいます…</p></main>
+</div>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbwSY__Aiq4ZE84cm1tsGRZlmsgfSKYkSkZqz79iTqgohf8VK169XHTssIY_kAwpqyF2pA/exec';
+const PAY_URL='https://buy.stripe.com/9B6eVdgkZ8aB2c2f81gIo0r';
+const QR='qr.png';
+const TEACHERS=['ケンジ先生','きょうすけ先生','まみこ先生','よしえ先生','ひとえ先生','さとみ先生','たいき先生'];
+const FREE_TEACHERS=/ケンジ|たいき/;
+const LIFF_ID='2011170601-6VQC37vD';
+let idToken=null,lineTeacher='';
+const FEE=500;
+const $=id=>document.getElementById(id),yen=n=>n.toLocaleString('ja-JP')+'円';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}},del:k=>{try{localStorage.removeItem(k)}catch(_){}}};
+const todayJST=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+const qs=new URLSearchParams(location.search);
+let date=qs.get('date')||todayJST();
+let teacher=store.get('jumpupTeacher')||TEACHERS[0];
+let roster=null,done=null,msg='';
+const DEMO=qs.has('demo');
+let view=qs.get('view')==='free'?'free':'lesson';
+let ls=null,lsMsg='';
+
+async function api(body){
+  if(DEMO)return demoApi(body);
+  if(idToken){
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({idToken},body))});
+    const j=await r.json();if(!j.ok)throw new Error(j.error);return j;
+  }
+  let tk=store.get('jumpupToken');
+  if(!tk){tk=prompt('スタッフの合言葉を入れてください');if(!tk)throw new Error('合言葉が入っていません');store.set('jumpupToken',tk.trim())}
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({token:store.get('jumpupToken')},body))});
+  const j=await r.json();
+  if(!j.ok){if(/合言葉/.test(j.error))store.del('jumpupToken');throw new Error(j.error)}
+  return j;
+}
+
+async function load(){
+  roster=null;done=null;msg='';draw();
+  try{
+    const j=await api({action:'roster',date});
+    roster=j.members.map(x=>({row:x.row,name:x.name,adult:x.adult,on:x.mark==='○',pay:'cash'}));
+  }catch(e){msg='<div class="msg err">名簿を読めませんでした：'+esc(e.message)+'</div>';roster=[]}
+  draw();
+}
+
+function draw(){
+  const m=$('main');
+  const head=`<div class="bar"><label>日付</label><input type="date" id="dt" value="${date}">${lineTeacher?`<label>先生</label><b>${esc(lineTeacher)}</b>`:`<label>先生</label><select id="tc">${TEACHERS.map(t=>`<option${t===teacher?' selected':''}>${t}</option>`).join('')}</select>`}</div>`;
+  if(done){
+    m.innerHTML=head+`<div class="msg ok">受付をしめました。名簿の${esc(done.date)}の列に「○」をつけました。</div>
+    <div class="sum"><div><b>${done.count}</b><span>参加</span></div><div><b>${yen(done.cash)}</b><span>現金</span></div><div><b>${yen(done.qr)}</b><span>QR</span></div></div>
+    <p class="note">先生の分（参加費の半分）：${yen(done.teacherShare)}${done.newcomers?`／はじめての人 ${done.newcomers}人を名簿に追加`:''}</p>
+    <p class="note">現金は、たいき先生へ渡してください。</p>
+    <button class="go ghost big" id="again">もう一度ひらく（直す）</button>`;
+    bindHead();$('again').onclick=load;return;
+  }
+  if(!roster){m.innerHTML=head+'<p>名簿を読んでいます…</p>';bindHead();return}
+  const on=roster.filter(x=>x.on),n=on.length,cashN=on.filter(x=>x.pay==='cash').length,qrN=n-cashN;
+  m.innerHTML=head+msg+`
+  <p class="note">来た人を押して、払い方（現金かQR）を選んでください。1人${yen(FEE)}です。</p>
+  <div class="sum"><div><b>${n}</b><span>参加</span></div><div><b>${yen(cashN*FEE)}</b><span>現金（${cashN}人）</span></div><div><b>${yen(qrN*FEE)}</b><span>QR（${qrN}人）</span></div></div>
+  <button class="go ghost" id="showQR">支払いのQRコードを見せる</button>
+  <div id="qrBox" hidden><img src="${QR}" alt="支払いのQRコード"><p class="note">スマホのカメラで読み取ってもらいます。払い終わった画面を見せてもらったら「QR」を選んでください。</p><p class="note"><a href="${PAY_URL}" target="_blank" rel="noopener">支払いページを開く</a></p></div>
+  <h2>名簿</h2>
+  ${roster.map((x,i)=>`<div class="row"><span class="n">${esc(x.name)}<span class="chip${x.adult?'':' kid'}">${x.adult?'大人':'子ども'}</span>${x.isNew?'<span class="chip new">はじめて</span>':''}</span><div class="seg" data-i="${i}"><button class="${x.on?'on':''}" data-v="on">${x.on?'来た ✓':'来た'}</button>${x.on?`<button class="${x.pay==='cash'?'on':''}" data-v="cash">現金</button><button class="${x.pay==='qr'?'on':''}" data-v="qr">QR</button>`:''}</div></div>`).join('')||'<p class="note">名簿に人がいません。</p>'}
+  <h2>はじめての人</h2>
+  <div class="add"><input type="text" id="nm" placeholder="名前（ニックネームでもOK）"><button class="go" id="addK">＋子ども</button></div>
+  <button class="go" id="addA" style="width:100%;background:var(--purple)">＋大人として追加</button>
+  <p class="note">はじめての人は名簿の下に入り、次からは一覧に出ます。</p>
+  <button class="go big" id="sv">受付をしめる（${n}人）</button>`;
+  bindHead();
+  $('showQR').onclick=()=>{$('qrBox').hidden=!$('qrBox').hidden};
+  m.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=roster[+s.dataset.i];
+    if(b.dataset.v==='on')x.on=!x.on;else x.pay=b.dataset.v;draw()});
+  const add=adult=>{const v=$('nm').value.trim();if(!v){$('nm').focus();return}roster.push({name:v,adult,on:true,isNew:true,pay:'cash'});draw()};
+  $('addK').onclick=()=>add(false);$('addA').onclick=()=>add(true);
+  $('nm').onkeydown=e=>{if(e.key==='Enter')add(false)};
+  $('sv').onclick=async()=>{
+    if(!confirm(`${date} の受付をしめて、名簿に書きこみます。よろしいですか？\n参加 ${n}人（現金 ${cashN}人・QR ${qrN}人）`))return;
+    $('sv').disabled=true;$('sv').textContent='名簿に書いています…';
+    try{
+      done=await api({action:'close',date,teacher,
+        attendees:on.filter(x=>!x.isNew).map(x=>({row:x.row,name:x.name,pay:x.pay})),
+        newcomers:on.filter(x=>x.isNew).map(x=>({name:x.name,adult:x.adult,pay:x.pay}))});
+      draw();
+    }catch(e){$('sv').disabled=false;$('sv').textContent='受付をしめる';msg='<div class="msg err">書けませんでした：'+esc(e.message)+'</div>';draw()}
+  };
+}
+const WD='日月火水木金土';
+const jp=d=>{const a=d.split('-').map(Number);return a[1]+'/'+a[2]+'（'+WD[new Date(a[0],a[1]-1,a[2]).getDay()]+'）'};
+function setView(v){view=v;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('ttl').textContent=v==='free'?'瀬戸フリークラスの受付':'レッスンの記録';
+  v==='free'?load():loadLessons()}
+const who=()=>lineTeacher||teacher;
+async function loadLessons(keep){
+  if(!keep)lsMsg='';ls=null;drawLessons();
+  const w=who();
+  try{const j=await api({action:'lessons',who:w});if(w!==who())return;ls=j;ls.items.forEach(x=>{x.pick=x.done||'';x.fareIn=x.fare||''})}
+  catch(e){lsMsg='<div class="msg err">予定を読めませんでした：'+esc(e.message)+'</div>';ls={items:[],today:todayJST()}}
+  drawLessons();
+}
+function lessonCard(x,i){
+  const late=x.date<ls.today&&!x.done,ks=x.kind==='クスカ',today=x.date===ls.today;
+  const no=ks?'担当なし':'お休み';
+  let time='';
+  if(ls.needArrive){
+    if(x.arrive&&!x.edit)time=`<p class="arr"><b>${esc(x.arrive)}</b> に入りました${x.arriveHow==='あとから入力'?'（あとから入力）':''} <button class="lnk" data-a="edit">時刻を直す</button></p>`;
+    else if(today&&!x.edit)time=`<button class="go big" data-a="arrive">入りました</button><p class="note">レッスンに入ったら、すぐ押してください。<button class="lnk" data-a="edit">押し忘れた</button></p>`;
+    else time=`<p class="fld"><label for="t${i}">入った時刻</label><input type="time" id="t${i}" data-f="arrIn" value="${esc(x.arrIn||x.arrive||'')}"></p>`;
+  }
+  return `<div class="card${late?' late':''}" data-i="${i}">
+    <div class="t">${jp(x.date)} ${esc(x.start)}〜${esc(x.end)}${x.furikae?'・振替':''}${late?'・まだ記録がありません':''}</div>
+    <div class="n big1">${esc(x.room)}${ks?'':' '+esc(x.name)}</div>${x.cls&&x.cls!==x.name?`<div class="t">${esc(x.cls)}</div>`:''}
+    ${time}
+    <div class="seg wide"><button class="${x.pick==='実施'?'on':''}" data-v="実施">${ks?'引率した':'実施した'}</button><button class="${x.pick===no?'off':''}" data-v="${no}">${ks?'担当ではない':'お休み'}</button></div>
+    ${ks&&x.pick==='実施'?`<p class="fld"><label for="f${i}">交通費（円）</label><input type="text" inputmode="numeric" id="f${i}" data-f="fareIn" value="${esc(x.fareIn)}" placeholder="例 1920"></p>`:''}
+    ${dirty(x)||x.edit||(ks&&x.pick==='実施')?`<button class="go big" data-a="save"${x.busy||!dirty(x)?' disabled':''}>${x.busy?'書いています…':'この内容で記録する'}</button>`:x.done?`<div class="t">記録ずみ ${esc(x.doneAt||'')}</div>`:''}
+    ${x.err?`<div class="msg err">${esc(x.err)}</div>`:''}</div>`;
+}
+const dirty=x=>x.pick!==(x.done||'')||(x.done&&x.edit&&x.arrIn&&x.arrIn!==x.arrive)||(x.kind==='クスカ'&&x.pick==='実施'&&x.fareIn!==(x.fare||''));
+function drawLessons(){
+  const m=$('main');
+  const head=(DEMO?'<div class="msg demo">練習用の画面です。押しても、どこにも記録されません。</div>':'')+`<div class="bar"><label for="tc">先生</label>${lineTeacher?`<b>${esc(lineTeacher)}</b>`:`<select id="tc">${TEACHERS.map(t=>`<option${t===teacher?' selected':''}>${t}</option>`).join('')}</select>`}</div>`;
+  if(!ls){m.innerHTML=head+'<p>予定を読んでいます…</p>';bindTc();return}
+  const td=ls.items.filter(x=>x.date===ls.today),old=ls.items.filter(x=>x.date!==ls.today);
+  const list=a=>a.map(x=>lessonCard(x,ls.items.indexOf(x))).join('');
+  m.innerHTML=head+lsMsg+`<h2>今日のレッスン</h2>${td.length?list(td):'<p class="note">今日の担当はありません。</p>'}${old.length?`<h2>記録がまだの回</h2>${list(old)}`:''}
+  <p class="note foot">終わったら、1か所につき1回押してください。報酬の明細は、この記録から作ります。</p>`;
+  bindTc();
+  m.querySelectorAll('.card').forEach(c=>{const x=ls.items[+c.dataset.i];
+    c.querySelectorAll('[data-f]').forEach(t=>t.oninput=()=>{x[t.dataset.f]=t.value.trim();const b=c.querySelector('[data-a=save]');if(b)b.disabled=!dirty(x)});
+    c.onclick=async e=>{const b=e.target.closest('button');if(!b||x.busy)return;x.err='';
+      if(b.dataset.v){x.pick=x.pick===b.dataset.v?'':b.dataset.v;return drawLessons()}
+      if(b.dataset.a==='edit'){x.edit=true;x.arrIn=x.arrive||'';return drawLessons()}
+      x.busy=true;
+      if(b.dataset.a==='arrive'){b.disabled=true;b.textContent='書いています…';
+        try{x.arrive=(await api({action:'arrive',who:who(),key:x.key})).arrive;x.arriveHow='ボタン'}catch(er){x.err=er.message}
+        x.busy=false;return drawLessons()}
+      if(b.dataset.a==='save'){drawLessons();
+        try{await api({action:'markLesson',who:who(),key:x.key,done:x.pick,arrive:x.arrIn||'',fare:x.fareIn});
+          lsMsg='<div class="msg ok" role="status">記録しました。</div>';await loadLessons(true);scrollTo(0,0);return}
+        catch(er){x.err=er.message;x.busy=false}
+        drawLessons()}
+      x.busy=false}});
+}
+function bindTc(){if($('tc'))$('tc').onchange=e=>{teacher=e.target.value;store.set('jumpupTeacher',teacher);loadLessons()}}
+// 練習用（?demo=1）：どこにもつながらない見本
+const demoRec={};
+async function demoApi(b){
+  await new Promise(r=>setTimeout(r,250));
+  const t='2027-01-07',L=(date,room,kind,name,cls,start,end)=>({date,room,kind,name,cls,start,end,key:[date,room,name].join('|')});
+  const all={'ケンジ先生':[L(t,'春日井','スタジオ','アクロバット・技チャレンジ','','17:00','18:50')],
+   'きょうすけ先生':[L(t,'春日井','スタジオ','アクロバット・技チャレンジ','','17:00','18:50'),L('2027-01-05','ココロネ','課外','運動','小学生①・小学生②','16:10','17:55')],
+   'まみこ先生':[L(t,'志賀','課外','ダンス','年中長・年少','15:45','17:00'),L(t,'鶴舞','課内','ベビーヨガ','0歳・1歳','10:05','10:50')],
+   'よしえ先生':[L(t,'志賀','課内','バランスボール','1歳・2歳・年少・年中・年長','9:25','11:40'),L('2027-01-06','尾頭橋','課内','バランスボール','2歳・年少・年中・年長','9:30','11:30')],
+   'ひとえ先生':[L(t,'クスカ金山','クスカ','自然体験','ホップ・ソアー','8:45','15:00')],'さとみ先生':[L(t,'クスカ金山','クスカ','自然体験','ホップ・ソアー','8:45','15:00')],
+   'たいき先生':[L(t,'志賀','課外','運動','年少・年中長','16:00','17:20')]};
+  const k=b.who+b.key,now=new Date().toTimeString().slice(0,5);
+  if(b.action==='arrive'){demoRec[k]=Object.assign({},demoRec[k],{arrive:now,arriveHow:'ボタン'});return{arrive:now}}
+  if(b.action==='markLesson'){const o=demoRec[k]||{};if(b.arrive)Object.assign(o,{arrive:b.arrive,arriveHow:'あとから入力'});
+    if(b.done==='実施'&&/ケンジ/.test(b.who)&&!o.arrive)throw new Error('レッスンに入った時刻を入れてください');
+    demoRec[k]=Object.assign(o,{done:b.done,fare:b.done==='実施'?b.fare:'',doneAt:now});return{saved:1}}
+  if(b.action==='lessons')return{today:t,needArrive:/ケンジ/.test(b.who),items:(all[b.who]||[]).map(x=>Object.assign({done:'',arrive:'',arriveHow:'',fare:''},x,demoRec[b.who+x.key])).filter(x=>x.date===t||!x.done)};
+  throw new Error('練習用の画面では使えません');
+}
+function bindHead(){
+  $('dt').onchange=e=>{if(e.target.value){date=e.target.value;load()}};
+  if($('tc'))$('tc').onchange=e=>{teacher=e.target.value;store.set('jumpupTeacher',teacher)};
+}
+async function start(){
+  // LINE（educare スタッフ）から開いたときは、合言葉なしで先生を見分ける
+  if(window.liff&&!DEMO){
+    try{
+      await liff.init({liffId:LIFF_ID});
+      if(liff.isInClient()){
+        idToken=liff.getIDToken();
+        const j=await api({action:'whoami'});
+        lineTeacher=j.teacher;teacher=j.teacher;
+      }
+    }catch(e){
+      $('main').innerHTML='<div class="msg err">'+esc(e.message)+'</div>';return;
+    }
+  }
+  if(DEMO||(lineTeacher&&!FREE_TEACHERS.test(lineTeacher))){view='lesson';document.querySelector('.tabs').hidden=true}
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+  setView(view);
+}
+start();
+}
+</script>
+</body>
+</html>
