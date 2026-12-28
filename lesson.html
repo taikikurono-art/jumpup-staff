@@ -161,7 +161,7 @@ const who=()=>lineTeacher||teacher;
 async function loadLessons(keep){
   if(!keep)lsMsg='';ls=null;drawLessons();
   const w=who();
-  try{const j=await api({action:'lessons',who:w});if(w!==who())return;ls=j;ls.items.forEach(x=>{x.pick=x.done||'';x.fareIn=x.fare||''})}
+  try{const j=await api({action:'lessons',who:w});if(w!==who())return;ls=j;ls.items.forEach(x=>{x.pick=x.done||'';x.fareIn=x.fare||x.fareAuto||''})}
   catch(e){lsMsg='<div class="msg err">予定を読めませんでした：'+esc(e.message)+'</div>';ls={items:[],today:todayJST()}}
   drawLessons();
 }
@@ -179,11 +179,11 @@ function lessonCard(x,i){
     <div class="n big1">${esc(x.room)}${ks?'':' '+esc(x.name)}</div>${x.cls&&x.cls!==x.name?`<div class="t">${esc(x.cls)}</div>`:''}
     ${time}
     <div class="seg wide"><button class="${x.pick==='実施'?'on':''}" data-v="実施">${ks?'引率した':'実施した'}</button><button class="${x.pick===no?'off':''}" data-v="${no}">${ks?'担当ではない':'お休み'}</button></div>
-    ${ks&&x.pick==='実施'?`<p class="fld"><label for="f${i}">交通費（円）</label><input type="text" inputmode="numeric" id="f${i}" data-f="fareIn" value="${esc(x.fareIn)}" placeholder="例 1920"></p>`:''}
+    ${ks&&x.pick==='実施'?(x.fareIn&&x.fareIn===x.fareAuto&&!x.fareEdit?`<p class="arr">交通費 <b>${yen(+x.fareIn)}</b>${x.fareHow==='目安'?'（目安）':''} <button class="lnk" data-a="fare">違うときは直す</button></p>`:`<p class="fld"><label for="f${i}">交通費（往復・円）</label><input type="text" inputmode="numeric" id="f${i}" data-f="fareIn" value="${esc(x.fareIn)}" placeholder="例 1920"></p>`):''}
     ${dirty(x)||x.edit||(ks&&x.pick==='実施')?`<button class="go big" data-a="save"${x.busy||!dirty(x)?' disabled':''}>${x.busy?'書いています…':'この内容で記録する'}</button>`:x.done?`<div class="t">記録ずみ ${esc(x.doneAt||'')}</div>`:''}
     ${x.err?`<div class="msg err">${esc(x.err)}</div>`:''}</div>`;
 }
-const dirty=x=>x.pick!==(x.done||'')||(x.done&&x.edit&&x.arrIn&&x.arrIn!==x.arrive)||(x.kind==='クスカ'&&x.pick==='実施'&&x.fareIn!==(x.fare||''));
+const dirty=x=>x.pick!==(x.done||'')||(x.done&&x.edit&&x.arrIn&&x.arrIn!==x.arrive)||(x.kind==='クスカ'&&x.pick==='実施'&&x.fareIn!==x.fare);
 function drawLessons(){
   const m=$('main');
   const head=(DEMO?'<div class="msg demo">練習用の画面です。押しても、どこにも記録されません。</div>':'')+`<div class="bar"><label for="tc">先生</label>${lineTeacher?`<b>${esc(lineTeacher)}</b>`:`<select id="tc">${TEACHERS.map(t=>`<option${t===teacher?' selected':''}>${t}</option>`).join('')}</select>`}</div>`;
@@ -198,6 +198,7 @@ function drawLessons(){
     c.onclick=async e=>{const b=e.target.closest('button');if(!b||x.busy)return;x.err='';
       if(b.dataset.v){x.pick=x.pick===b.dataset.v?'':b.dataset.v;return drawLessons()}
       if(b.dataset.a==='edit'){x.edit=true;x.arrIn=x.arrive||'';return drawLessons()}
+      if(b.dataset.a==='fare'){x.fareEdit=true;return drawLessons()}
       x.busy=true;
       if(b.dataset.a==='arrive'){b.disabled=true;b.textContent='書いています…';
         try{x.arrive=(await api({action:'arrive',who:who(),key:x.key})).arrive;x.arriveHow='ボタン'}catch(er){x.err=er.message}
@@ -219,7 +220,7 @@ async function demoApi(b){
    'きょうすけ先生':[L(t,'春日井','スタジオ','アクロバット・技チャレンジ','','17:00','18:50'),L('2027-01-05','ココロネ','課外','運動','小学生①・小学生②','16:10','17:55')],
    'まみこ先生':[L(t,'志賀','課外','ダンス','年中長・年少','15:45','17:00'),L(t,'鶴舞','課内','ベビーヨガ','0歳・1歳','10:05','10:50')],
    'よしえ先生':[L(t,'志賀','課内','バランスボール','1歳・2歳・年少・年中・年長','9:25','11:40'),L('2027-01-06','尾頭橋','課内','バランスボール','2歳・年少・年中・年長','9:30','11:30')],
-   'ひとえ先生':[L(t,'クスカ金山','クスカ','自然体験','ホップ・ソアー','8:45','15:00')],'さとみ先生':[L(t,'クスカ金山','クスカ','自然体験','ホップ・ソアー','8:45','15:00')],
+   'ひとえ先生':[Object.assign(L(t,'クスカ金山','クスカ','自然体験','ホップ・ソアー','8:45','15:00'),{fareAuto:'920',fareHow:'目安'})],'さとみ先生':[Object.assign(L(t,'クスカ金山','クスカ','自然体験','ホップ・ソアー','8:45','15:00'),{fareAuto:'920',fareHow:'目安'})],
    'たいき先生':[L(t,'志賀','課外','運動','年少・年中長','16:00','17:20')]};
   const k=b.who+b.key,now=new Date().toTimeString().slice(0,5);
   if(b.action==='arrive'){demoRec[k]=Object.assign({},demoRec[k],{arrive:now,arriveHow:'ボタン'});return{arrive:now}}
